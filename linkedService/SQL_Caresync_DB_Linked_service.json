@@ -1,0 +1,23 @@
+{
+	"name": "SQL_Caresync_DB_Linked_service",
+	"properties": {
+		"annotations": [],
+		"type": "AzureSqlDatabase",
+		"typeProperties": {
+			"server": "care-sync-server0611.database.windows.net",
+			"database": "Cares_sync_Database",
+			"encrypt": "mandatory",
+			"trustServerCertificate": false,
+			"authenticationType": "SQL",
+			"userName": "manideep0611",
+			"password": {
+				"type": "AzureKeyVaultSecret",
+				"store": {
+					"referenceName": "AzureKeyVault_Linkedservice",
+					"type": "LinkedServiceReference"
+				},
+				"secretName": "Metadata-db-password"
+			}
+		}
+	}
+}
