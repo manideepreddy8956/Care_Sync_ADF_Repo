@@ -1,0 +1,12 @@
+{
+	"name": "Sql_Dataset",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "SQL_Caresync_DB_Linked_service",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "AzureSqlTable",
+		"schema": []
+	}
+}
