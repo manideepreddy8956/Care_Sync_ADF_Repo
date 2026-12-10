@@ -1,0 +1,33 @@
+{
+	"$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"factoryName": {
+			"value": "mani-caresync-0611-adf"
+		},
+		"caresync_linked_service_properties_typeProperties_url": {
+			"value": "https://caresyncproject0611.dfs.core.windows.net/"
+		},
+		"Post_gres_LinkedService_properties_typeProperties_server": {
+			"value": "ep-icy-scene-bihujd2e-pooler.c-5.ap-southeast-1.aws.neon.tech"
+		},
+		"Post_gres_LinkedService_properties_typeProperties_database": {
+			"value": "neondb"
+		},
+		"Post_gres_LinkedService_properties_typeProperties_username": {
+			"value": "neondb_owner"
+		},
+		"AzureKeyVault_Linkedservice_properties_typeProperties_baseUrl": {
+			"value": "https://caresync-keyvault0611.vault.azure.net/"
+		},
+		"SQL_Caresync_DB_Linked_service_properties_typeProperties_server": {
+			"value": "care-sync-server0611.database.windows.net"
+		},
+		"SQL_Caresync_DB_Linked_service_properties_typeProperties_database": {
+			"value": "Cares_sync_Database"
+		},
+		"SQL_Caresync_DB_Linked_service_properties_typeProperties_userName": {
+			"value": "manideep0611"
+		}
+	}
+}

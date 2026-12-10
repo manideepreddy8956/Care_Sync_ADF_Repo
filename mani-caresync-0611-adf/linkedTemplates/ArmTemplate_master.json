@@ -1,0 +1,98 @@
+{
+	"$schema": "http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"factoryName": {
+			"type": "string",
+			"metadata": "Data Factory name",
+			"defaultValue": "mani-caresync-0611-adf"
+		},
+		"caresync_linked_service_properties_typeProperties_url": {
+			"type": "string",
+			"defaultValue": "https://caresyncproject0611.dfs.core.windows.net/"
+		},
+		"Post_gres_LinkedService_properties_typeProperties_server": {
+			"type": "string",
+			"defaultValue": "ep-icy-scene-bihujd2e-pooler.c-5.ap-southeast-1.aws.neon.tech"
+		},
+		"Post_gres_LinkedService_properties_typeProperties_database": {
+			"type": "string",
+			"defaultValue": "neondb"
+		},
+		"Post_gres_LinkedService_properties_typeProperties_username": {
+			"type": "string",
+			"defaultValue": "neondb_owner"
+		},
+		"AzureKeyVault_Linkedservice_properties_typeProperties_baseUrl": {
+			"type": "string",
+			"defaultValue": "https://caresync-keyvault0611.vault.azure.net/"
+		},
+		"SQL_Caresync_DB_Linked_service_properties_typeProperties_server": {
+			"type": "string",
+			"defaultValue": "care-sync-server0611.database.windows.net"
+		},
+		"SQL_Caresync_DB_Linked_service_properties_typeProperties_database": {
+			"type": "string",
+			"defaultValue": "Cares_sync_Database"
+		},
+		"SQL_Caresync_DB_Linked_service_properties_typeProperties_userName": {
+			"type": "string",
+			"defaultValue": "manideep0611"
+		},
+		"containerUri": {
+			"type": "string",
+			"metadata": "URI to storage account containing linked ARM templates"
+		},
+		"containerSasToken": {
+			"type": "string",
+			"metadata": "Sas token to storage account containing linked ARM templates"
+		}
+	},
+	"variables": {
+		"factoryId": "[concat('Microsoft.DataFactory/factories/', parameters('factoryName'))]"
+	},
+	"resources": [
+		{
+			"name": "mani-caresync-0611-adf_ArmTemplate_0",
+			"type": "Microsoft.Resources/deployments",
+			"apiVersion": "2024-03-01",
+			"properties": {
+				"mode": "incremental",
+				"templateLink": {
+					"uri": "[concat(parameters('containerUri'), '/ArmTemplate_0.json', parameters('containerSasToken'))]",
+					"contentVersion": "1.0.0.0"
+				},
+				"parameters": {
+					"factoryName": {
+						"value": "[parameters('factoryName')]"
+					},
+					"caresync_linked_service_properties_typeProperties_url": {
+						"value": "[parameters('caresync_linked_service_properties_typeProperties_url')]"
+					},
+					"AzureKeyVault_Linkedservice_properties_typeProperties_baseUrl": {
+						"value": "[parameters('AzureKeyVault_Linkedservice_properties_typeProperties_baseUrl')]"
+					},
+					"Post_gres_LinkedService_properties_typeProperties_server": {
+						"value": "[parameters('Post_gres_LinkedService_properties_typeProperties_server')]"
+					},
+					"Post_gres_LinkedService_properties_typeProperties_database": {
+						"value": "[parameters('Post_gres_LinkedService_properties_typeProperties_database')]"
+					},
+					"Post_gres_LinkedService_properties_typeProperties_username": {
+						"value": "[parameters('Post_gres_LinkedService_properties_typeProperties_username')]"
+					},
+					"SQL_Caresync_DB_Linked_service_properties_typeProperties_server": {
+						"value": "[parameters('SQL_Caresync_DB_Linked_service_properties_typeProperties_server')]"
+					},
+					"SQL_Caresync_DB_Linked_service_properties_typeProperties_database": {
+						"value": "[parameters('SQL_Caresync_DB_Linked_service_properties_typeProperties_database')]"
+					},
+					"SQL_Caresync_DB_Linked_service_properties_typeProperties_userName": {
+						"value": "[parameters('SQL_Caresync_DB_Linked_service_properties_typeProperties_userName')]"
+					}
+				}
+			},
+			"dependsOn": []
+		}
+	]
+}
