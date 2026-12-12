@@ -7,9 +7,9 @@
 			"metadata": "Data Factory name",
 			"defaultValue": "mani-caresync-0611-adf"
 		},
-		"caresync_linked_service_properties_typeProperties_url": {
+		"AzureKeyVault_Linkedservice_properties_typeProperties_baseUrl": {
 			"type": "string",
-			"defaultValue": "https://caresyncproject0611.dfs.core.windows.net/"
+			"defaultValue": "https://caresync-keyvault0611.vault.azure.net/"
 		},
 		"Post_gres_LinkedService_properties_typeProperties_server": {
 			"type": "string",
@@ -23,10 +23,6 @@
 			"type": "string",
 			"defaultValue": "neondb_owner"
 		},
-		"AzureKeyVault_Linkedservice_properties_typeProperties_baseUrl": {
-			"type": "string",
-			"defaultValue": "https://caresync-keyvault0611.vault.azure.net/"
-		},
 		"SQL_Caresync_DB_Linked_service_properties_typeProperties_server": {
 			"type": "string",
 			"defaultValue": "care-sync-server0611.database.windows.net"
@@ -38,6 +34,14 @@
 		"SQL_Caresync_DB_Linked_service_properties_typeProperties_userName": {
 			"type": "string",
 			"defaultValue": "manideep0611"
+		},
+		"caresync_linked_service_properties_typeProperties_url": {
+			"type": "string",
+			"defaultValue": "https://caresyncproject0611.dfs.core.windows.net/"
+		},
+		"Databricks_linked_properties_typeProperties_existingClusterId": {
+			"type": "string",
+			"defaultValue": "1210-053234-kun5ixsr"
 		},
 		"containerUri": {
 			"type": "string",
@@ -66,11 +70,11 @@
 					"factoryName": {
 						"value": "[parameters('factoryName')]"
 					},
-					"caresync_linked_service_properties_typeProperties_url": {
-						"value": "[parameters('caresync_linked_service_properties_typeProperties_url')]"
-					},
 					"AzureKeyVault_Linkedservice_properties_typeProperties_baseUrl": {
 						"value": "[parameters('AzureKeyVault_Linkedservice_properties_typeProperties_baseUrl')]"
+					},
+					"caresync_linked_service_properties_typeProperties_url": {
+						"value": "[parameters('caresync_linked_service_properties_typeProperties_url')]"
 					},
 					"Post_gres_LinkedService_properties_typeProperties_server": {
 						"value": "[parameters('Post_gres_LinkedService_properties_typeProperties_server')]"
@@ -89,6 +93,9 @@
 					},
 					"SQL_Caresync_DB_Linked_service_properties_typeProperties_userName": {
 						"value": "[parameters('SQL_Caresync_DB_Linked_service_properties_typeProperties_userName')]"
+					},
+					"Databricks_linked_properties_typeProperties_existingClusterId": {
+						"value": "[parameters('Databricks_linked_properties_typeProperties_existingClusterId')]"
 					}
 				}
 			},
