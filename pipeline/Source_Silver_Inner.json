@@ -51,7 +51,14 @@
 			{
 				"name": "Landing_bronze",
 				"type": "DatabricksNotebook",
-				"dependsOn": [],
+				"dependsOn": [
+					{
+						"activity": "Check Source System",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
 				"policy": {
 					"timeout": "0.12:00:00",
 					"retry": 0,
@@ -73,6 +80,10 @@
 						},
 						"landing_timestamp": {
 							"value": "@variables('Start Time')",
+							"type": "Expression"
+						},
+						"source_file_format": {
+							"value": "@coalesce(activity('Read Table Details').output.firstRow.source_file_format,'')",
 							"type": "Expression"
 						}
 					}
@@ -293,7 +304,7 @@
 				}
 			},
 			{
-				"name": "Switch1",
+				"name": "Check Source System",
 				"type": "Switch",
 				"dependsOn": [
 					{
@@ -379,7 +390,7 @@
 							"value": "adls_csv",
 							"activities": [
 								{
-									"name": "Ingest_Csv_from_Source to Landing",
+									"name": "Ingest csv from Source to Landing",
 									"type": "Copy",
 									"dependsOn": [],
 									"policy": {
@@ -395,10 +406,21 @@
 											"type": "BinarySource",
 											"storeSettings": {
 												"type": "AzureBlobFSReadSettings",
-												"recursive": true
+												"recursive": false,
+												"modifiedDatetimeStart": {
+													"value": "@variables('Watermark_value')",
+													"type": "Expression"
+												},
+												"deleteFilesAfterCompletion": false
 											},
 											"formatSettings": {
 												"type": "BinaryReadSettings"
+											}
+										},
+										"sink": {
+											"type": "BinarySink",
+											"storeSettings": {
+												"type": "AzureBlobFSWriteSettings"
 											}
 										},
 										"enableStaging": false
@@ -406,7 +428,27 @@
 									"inputs": [
 										{
 											"referenceName": "csv_binary_adls",
-											"type": "DatasetReference"
+											"type": "DatasetReference",
+											"parameters": {
+												"folder": {
+													"value": "@activity('Read Table Details').output.firstRow.source_path",
+													"type": "Expression"
+												},
+												"container": "source"
+											}
+										}
+									],
+									"outputs": [
+										{
+											"referenceName": "csv_binary_adls",
+											"type": "DatasetReference",
+											"parameters": {
+												"folder": {
+													"value": "@concat(activity('Read Table Details').output.firstRow.source_system, '/', activity('Read Table Details').output.firstRow.source_table_name, '/', variables('Start Time'))",
+													"type": "Expression"
+												},
+												"container": "landing"
+											}
 										}
 									]
 								}
