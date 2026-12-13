@@ -15,6 +15,10 @@
 			"type": "string",
 			"defaultValue": "https://caresyncproject0611.dfs.core.windows.net/"
 		},
+		"Databricks_linked_properties_typeProperties_existingClusterId": {
+			"type": "string",
+			"defaultValue": "1210-053234-kun5ixsr"
+		},
 		"Post_gres_LinkedService_properties_typeProperties_server": {
 			"type": "string",
 			"defaultValue": "ep-icy-scene-bihujd2e-pooler.c-5.ap-southeast-1.aws.neon.tech"
@@ -38,10 +42,6 @@
 		"SQL_Caresync_DB_Linked_service_properties_typeProperties_userName": {
 			"type": "string",
 			"defaultValue": "manideep0611"
-		},
-		"Databricks_linked_properties_typeProperties_existingClusterId": {
-			"type": "string",
-			"defaultValue": "1210-053234-kun5ixsr"
 		}
 	},
 	"variables": {
@@ -114,6 +114,30 @@
 			]
 		},
 		{
+			"name": "[concat(parameters('factoryName'), '/Databricks_linked')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"type": "AzureDatabricks",
+				"typeProperties": {
+					"domain": "https://adb-7405608811966998.18.azuredatabricks.net",
+					"accessToken": {
+						"type": "AzureKeyVaultSecret",
+						"store": {
+							"referenceName": "AzureKeyVault_Linkedservice",
+							"type": "LinkedServiceReference"
+						},
+						"secretName": "ADF-Databricks-Token"
+					},
+					"existingClusterId": "[parameters('Databricks_linked_properties_typeProperties_existingClusterId')]"
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/AzureKeyVault_Linkedservice')]"
+			]
+		},
+		{
 			"name": "[concat(parameters('factoryName'), '/Post_gres_LinkedService')]",
 			"type": "Microsoft.DataFactory/factories/linkedServices",
 			"apiVersion": "2018-06-01",
@@ -163,30 +187,6 @@
 						},
 						"secretName": "Metadata-db-password"
 					}
-				}
-			},
-			"dependsOn": [
-				"[concat(variables('factoryId'), '/linkedServices/AzureKeyVault_Linkedservice')]"
-			]
-		},
-		{
-			"name": "[concat(parameters('factoryName'), '/Databricks_linked')]",
-			"type": "Microsoft.DataFactory/factories/linkedServices",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"annotations": [],
-				"type": "AzureDatabricks",
-				"typeProperties": {
-					"domain": "https://adb-7405608811966998.18.azuredatabricks.net",
-					"accessToken": {
-						"type": "AzureKeyVaultSecret",
-						"store": {
-							"referenceName": "AzureKeyVault_Linkedservice",
-							"type": "LinkedServiceReference"
-						},
-						"secretName": "ADF-Databricks-Token"
-					},
-					"existingClusterId": "[parameters('Databricks_linked_properties_typeProperties_existingClusterId')]"
 				}
 			},
 			"dependsOn": [
@@ -287,13 +287,7 @@
 						"type": "Copy",
 						"dependsOn": [
 							{
-								"activity": "Read Table Details",
-								"dependencyConditions": [
-									"Succeeded"
-								]
-							},
-							{
-								"activity": "Set Start Time",
+								"activity": "Check Load Type",
 								"dependencyConditions": [
 									"Succeeded"
 								]
@@ -311,7 +305,7 @@
 							"source": {
 								"type": "PostgreSqlV2Source",
 								"query": {
-									"value": "select * from public.@{activity('Read Table Details').output.firstRow.source_table_name}",
+									"value": "select * from public.@{activity('Read Table Details').output.firstRow.source_table_name} \n\n@{\n    if(equals(activity('Read Table Details').output.firstRow.load_type, 'FULL'),\n        '',\n        concat(' where ',activity('Read Table Details').output.firstRow.watermark_column , '> ', '''', variables('Watermark_value'), '''')\n    )\n}",
 									"type": "Expression"
 								},
 								"queryTimeout": "02:00:00"
@@ -426,6 +420,14 @@
 								"landing_timestamp": {
 									"value": "@variables('Start Time')",
 									"type": "Expression"
+								},
+								"merge_keys": {
+									"value": "@coalesce(activity('Read Table Details').output.firstRow.merge_keys,'')",
+									"type": "Expression"
+								},
+								"load_type": {
+									"value": "@activity('Read Table Details').output.firstRow.load_type",
+									"type": "Expression"
 								}
 							}
 						},
@@ -469,6 +471,136 @@
 							],
 							"scriptBlockExecutionTimeout": "02:00:00"
 						}
+					},
+					{
+						"name": "Check Load Type",
+						"type": "IfCondition",
+						"dependsOn": [
+							{
+								"activity": "Read Table Details",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							},
+							{
+								"activity": "Set Start Time",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"userProperties": [],
+						"typeProperties": {
+							"expression": {
+								"value": "@not(equals(activity('Read Table Details').output.firstRow.load_type, 'FULL'))",
+								"type": "Expression"
+							},
+							"ifTrueActivities": [
+								{
+									"name": "Read Watermark",
+									"type": "Lookup",
+									"dependsOn": [],
+									"policy": {
+										"timeout": "0.12:00:00",
+										"retry": 0,
+										"retryIntervalInSeconds": 30,
+										"secureOutput": false,
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"source": {
+											"type": "AzureSqlSource",
+											"sqlReaderQuery": {
+												"value": "select watermark_value from ctrl.watermark where table_id = @{pipeline().parameters.table_id} ",
+												"type": "Expression"
+											},
+											"queryTimeout": "02:00:00",
+											"partitionOption": "None"
+										},
+										"dataset": {
+											"referenceName": "Sql_Dataset",
+											"type": "DatasetReference",
+											"parameters": {}
+										}
+									}
+								},
+								{
+									"name": "Store Watermark Value",
+									"type": "SetVariable",
+									"dependsOn": [
+										{
+											"activity": "Read Watermark",
+											"dependencyConditions": [
+												"Succeeded"
+											]
+										}
+									],
+									"policy": {
+										"secureOutput": false,
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"variableName": "Watermark_value",
+										"value": {
+											"value": "@activity('Read Watermark').output.firstRow.watermark_value",
+											"type": "Expression"
+										}
+									}
+								}
+							]
+						}
+					},
+					{
+						"name": "Checking Load type and updating the watermark",
+						"type": "IfCondition",
+						"dependsOn": [
+							{
+								"activity": "Bronze_Silver",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"userProperties": [],
+						"typeProperties": {
+							"expression": {
+								"value": "@not(equals(activity('Read Table Details').output.firstRow.load_type, 'FULL'))",
+								"type": "Expression"
+							},
+							"ifTrueActivities": [
+								{
+									"name": "Update watermark",
+									"type": "Script",
+									"dependsOn": [],
+									"policy": {
+										"timeout": "0.12:00:00",
+										"retry": 0,
+										"retryIntervalInSeconds": 30,
+										"secureOutput": false,
+										"secureInput": false
+									},
+									"userProperties": [],
+									"linkedServiceName": {
+										"referenceName": "SQL_Caresync_DB_Linked_service",
+										"type": "LinkedServiceReference"
+									},
+									"typeProperties": {
+										"scripts": [
+											{
+												"type": "Query",
+												"text": {
+													"value": "update ctrl.watermark \nset watermark_value = SYSUTCDATETIME() where table_id = @{pipeline().parameters.table_id}",
+													"type": "Expression"
+												}
+											}
+										],
+										"scriptBlockExecutionTimeout": "02:00:00"
+									}
+								}
+							]
+						}
 					}
 				],
 				"policy": {
@@ -485,6 +617,9 @@
 				},
 				"variables": {
 					"Start Time": {
+						"type": "String"
+					},
+					"Watermark_value": {
 						"type": "String"
 					}
 				},
@@ -766,7 +901,7 @@
 					},
 					"adf_run_id": {
 						"type": "string",
-						"defaultValue": "a3"
+						"defaultValue": "a4"
 					}
 				},
 				"variables": {
