@@ -70,7 +70,17 @@
 									"referenceName": "Source_Silver_Inner",
 									"type": "PipelineReference"
 								},
-								"waitOnCompletion": false
+								"waitOnCompletion": true,
+								"parameters": {
+									"table_id": {
+										"value": "@string(item().table_id)",
+										"type": "Expression"
+									},
+									"adf_run_id": {
+										"value": "@pipeline().parameters.adf_run_id",
+										"type": "Expression"
+									}
+								}
 							}
 						},
 						{
