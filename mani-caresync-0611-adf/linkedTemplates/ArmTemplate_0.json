@@ -139,7 +139,10 @@
 							"value": "@dataset().folder",
 							"type": "Expression"
 						},
-						"fileSystem": "source"
+						"fileSystem": {
+							"value": "@dataset().container",
+							"type": "Expression"
+						}
 					}
 				}
 			},
@@ -734,7 +737,7 @@
 				"parameters": {
 					"table_id": {
 						"type": "string",
-						"defaultValue": "1"
+						"defaultValue": "5"
 					},
 					"adf_run_id": {
 						"type": "string"
@@ -906,8 +909,17 @@
 											"referenceName": "Source_Silver_Inner",
 											"type": "PipelineReference"
 										},
-										"waitOnCompletion": false,
-										"parameters": {}
+										"waitOnCompletion": true,
+										"parameters": {
+											"table_id": {
+												"value": "@string(item().table_id)",
+												"type": "Expression"
+											},
+											"adf_run_id": {
+												"value": "@pipeline().parameters.adf_run_id",
+												"type": "Expression"
+											}
+										}
 									}
 								},
 								{
