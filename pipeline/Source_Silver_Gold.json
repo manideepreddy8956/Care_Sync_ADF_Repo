@@ -136,7 +136,7 @@
 							"userProperties": [],
 							"typeProperties": {
 								"notebookPath": {
-									"value": "/Caresync-Git-repo/Databricks-Caresync-Repo/Gold/@{item().gold_table_name}",
+									"value": "/Caresync-Git-repo/Databricks-Caresync-Repo/Gold/NB_@{item().gold_table_name}",
 									"type": "Expression"
 								}
 							},
