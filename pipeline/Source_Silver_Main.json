@@ -149,32 +149,20 @@
 							}
 						},
 						{
-							"name": "Update_Success_Status",
-							"type": "Script",
-							"dependsOn": [],
-							"policy": {
-								"timeout": "0.12:00:00",
-								"retry": 0,
-								"retryIntervalInSeconds": 30,
-								"secureOutput": false,
-								"secureInput": false
-							},
+							"name": "Update Pipeline as Failed",
+							"type": "Fail",
+							"dependsOn": [
+								{
+									"activity": "Ingest from Source to Silver",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
 							"userProperties": [],
-							"linkedServiceName": {
-								"referenceName": "SQL_Caresync_DB_Linked_service",
-								"type": "LinkedServiceReference"
-							},
 							"typeProperties": {
-								"scripts": [
-									{
-										"type": "Query",
-										"text": {
-											"value": "update ctrl.audit_log \n set status = 'FAILED', end_time = SYSUTCDATETIME() where adf_run_id = '@{pipeline().parameters.adf_run_id}' and table_id = @{item().table_id}",
-											"type": "Expression"
-										}
-									}
-								],
-								"scriptBlockExecutionTimeout": "02:00:00"
+								"message": "Inner Pipeline Failed",
+								"errorCode": "500"
 							}
 						}
 					]
